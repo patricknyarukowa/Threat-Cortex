@@ -31,7 +31,7 @@ AI Security Second Brain — an interactive 3D knowledge graph for AI security, 
 
 ## Audience (for pitching the content)
 
-Written for someone who codes (C#, ASP.NET, Angular, JavaScript/TypeScript, SQL) but is new to security jargon — a recent Information Systems graduate in South Africa pursuing offensive security. Write for the author first, then other junior security people.
+Written for someone who codes but is new to security jargon — the author first, then other junior security people.
 
 ## Decisions (agreed with the user)
 
