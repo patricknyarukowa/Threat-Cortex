@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-AI Security Second Brain — an interactive 3D knowledge graph for AI security, AI red teaming, penetration testing, red teaming, compliance and AI coding.
+Threat Cortex — an interactive 3D knowledge graph for AI security, AI red teaming, penetration testing, red teaming, compliance and AI coding.
 
 ## Commands
 
@@ -35,7 +35,7 @@ Written for someone who codes but is new to security jargon — the author first
 
 ## Decisions (agreed with the user)
 
-- Name: **AI Security Second Brain** ("spacecraft" is a code name only).
+- Name: **Threat Cortex** (renamed from "AI Security Second Brain").
 - Visual: **living brain** — neural-network aesthetic (curved glowing edges, travelling pulses, breathing node glow, slow auto-rotation, section clusters shaped like lobes). Dark and technical, NOT neon-green-on-black.
 - Checkpoints: stop only at the term-list plan and the 5-sample writing review; otherwise build end-to-end.
 - Slugs are kebab-case (`prompt-injection`); deep links are `/term/<slug>`.

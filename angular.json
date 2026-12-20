@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "ai-security-second-brain": {
+    "threat-cortex": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -82,10 +82,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "ai-security-second-brain:build:production"
+              "buildTarget": "threat-cortex:build:production"
             },
             "development": {
-              "buildTarget": "ai-security-second-brain:build:development"
+              "buildTarget": "threat-cortex:build:development"
             }
           },
           "defaultConfiguration": "development"

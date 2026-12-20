@@ -36,7 +36,7 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/ai-security-second-brain/browser
+          path: dist/threat-cortex/browser
 
   deploy:
     needs: build

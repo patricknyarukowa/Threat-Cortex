@@ -1,4 +1,4 @@
-# AI Security Second Brain
+# Threat Cortex
 
 An interactive 3D knowledge graph for AI security and offensive security. Every term is a node in a living, animated brain — coloured by section, sized by how connected it is — and every cross-link is an edge you can explore, search and follow. Fully static: no backend, no database.
 
