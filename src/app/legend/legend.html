@@ -1,0 +1,10 @@
+<aside class="legend">
+  <div class="title">Sections</div>
+  @for (s of sections(); track s.id) {
+    <button class="row" [class.off]="isHidden(s.id)" (click)="toggle(s.id)" [attr.aria-pressed]="!isHidden(s.id)">
+      <span class="dot" [style.background]="s.color"></span>
+      <span class="name">{{ s.title }}</span>
+      <span class="count">{{ count(s.id) }}</span>
+    </button>
+  }
+</aside>

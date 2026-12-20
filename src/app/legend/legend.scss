@@ -1,0 +1,75 @@
+.legend {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 260px;
+}
+
+.title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-faint);
+  padding: 2px 8px 6px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  text-align: left;
+  width: 100%;
+}
+
+.row:hover {
+  background: var(--bg-hover);
+}
+
+.row .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.row .name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row .count {
+  color: var(--text-faint);
+  font-size: 12px;
+}
+
+.row.off {
+  opacity: 0.4;
+}
+
+.row.off .dot {
+  background: var(--text-faint) !important;
+}
+
+@media (max-width: 640px) {
+  .legend {
+    left: 8px;
+    bottom: 8px;
+    max-width: 180px;
+  }
+}

@@ -1,0 +1,28 @@
+:host {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+
+.graph-container {
+  position: absolute;
+  inset: 0;
+}
+
+.graph-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  color: var(--text-faint);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .graph-hint {
+    display: none;
+  }
+}

@@ -1,0 +1,21 @@
+<div class="list-view">
+  <header class="lv-head">
+    <h1>AI Security Second Brain</h1>
+    <p>Your browser does not support WebGL, so here is the plain-text view. Search and the term panel still work as normal.</p>
+  </header>
+
+  @for (g of groups(); track g.section.id) {
+    <section class="lv-section">
+      <h2 class="lv-title">
+        <span class="dot" [style.background]="g.section.color"></span>{{ g.section.title }}
+      </h2>
+      <ul class="lv-terms">
+        @for (n of g.nodes; track n.id) {
+          <li>
+            <button class="lv-term" (click)="select(n.id)">{{ n.name }}</button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

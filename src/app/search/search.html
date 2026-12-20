@@ -1,0 +1,42 @@
+<button class="trigger" (click)="openIt()" aria-label="Search terms">
+  <span class="icon">⌕</span>
+  <span class="label">Search</span>
+  <kbd>Ctrl&nbsp;K</kbd>
+</button>
+
+@if (open()) {
+  <div class="backdrop" (click)="close()">
+    <div class="palette" (click)="$event.stopPropagation()" role="dialog" aria-label="Search">
+      <div class="input-row">
+        <span class="icon">⌕</span>
+        <input
+          #input
+          type="text"
+          placeholder="Search terms, aliases, descriptions…"
+          [value]="query()"
+          (input)="onInput($event)"
+        />
+        <kbd>Esc</kbd>
+      </div>
+      <div class="results">
+        @for (r of results(); track r.node.id; let i = $index) {
+          <button
+            class="result"
+            [class.active]="i === active()"
+            (click)="choose(i)"
+            (mouseenter)="active.set(i)"
+          >
+            <span class="name">{{ r.node.name }}</span>
+            <span class="section">{{ sectionTitle(r.node.section) }}</span>
+          </button>
+        } @empty {
+          @if (query().trim()) {
+            <p class="no-results">No matches for “{{ query() }}”.</p>
+          } @else {
+            <p class="hint">Type to search every term, alias and description.</p>
+          }
+        }
+      </div>
+    </div>
+  </div>
+}

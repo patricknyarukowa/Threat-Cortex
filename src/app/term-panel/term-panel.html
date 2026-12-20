@@ -1,0 +1,101 @@
+@if (node(); as n) {
+  <aside class="panel" role="dialog" aria-label="Term details">
+    <header class="head">
+      <div class="head-row">
+        @if (section(); as s) {
+          <span class="chip" [style.border-color]="s.color" [style.color]="s.color">{{ s.title }}</span>
+        }
+        <button class="close" (click)="close()" aria-label="Close panel">&times;</button>
+      </div>
+      <h1 class="name">{{ n.name }}</h1>
+      <p class="desc">{{ n.description }}</p>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button [class.active]="tab() === 'definition'" (click)="tab.set('definition')">Definition</button>
+      <button [class.active]="tab() === 'connections'" (click)="tab.set('connections')">Connections</button>
+      <button [class.active]="tab() === 'tools'" (click)="tab.set('tools')">Tools &amp; Labs</button>
+      <button [class.active]="tab() === 'references'" (click)="tab.set('references')">References</button>
+      @if (n.notesHtml) {
+        <button [class.active]="tab() === 'notes'" (click)="tab.set('notes')">My Notes</button>
+      }
+    </nav>
+
+    <div class="body" (click)="onBodyClick($event)">
+      @switch (tab()) {
+        @case ('definition') {
+          <div class="rendered" [innerHTML]="trust(n.html)"></div>
+        }
+        @case ('connections') {
+          @if (neighbors().length) {
+            @for (group of neighbors(); track group.section.id) {
+              <section class="conn-group">
+                <h2 class="conn-title" [style.color]="group.section.color">{{ group.section.title }}</h2>
+                <div class="conn-list">
+                  @for (c of group.items; track c.id) {
+                    <button class="conn-chip" (click)="select(c.id)">
+                      <span class="dot" [style.background]="group.section.color"></span>{{ c.name }}
+                    </button>
+                  }
+                </div>
+              </section>
+            }
+          } @else {
+            <p class="empty">No linked terms.</p>
+          }
+        }
+        @case ('tools') {
+          @if (n.tools.length || n.labs.length) {
+            @if (n.tools.length) {
+              <h2>Tools</h2>
+              <ul class="plain-list">
+                @for (t of n.tools; track t) {
+                  <li>{{ t }}</li>
+                }
+              </ul>
+            }
+            @if (n.labs.length) {
+              <h2>Practice labs</h2>
+              <ul class="link-list">
+                @for (l of n.labs; track l.name) {
+                  <li><a [href]="l.url" target="_blank" rel="noopener noreferrer">{{ l.name }}</a></li>
+                }
+              </ul>
+            }
+          } @else {
+            <p class="empty">No tools or labs listed yet.</p>
+          }
+        }
+        @case ('references') {
+          @if (n.references.length) {
+            <ul class="link-list">
+              @for (r of n.references; track r.name) {
+                <li><a [href]="r.url" target="_blank" rel="noopener noreferrer">{{ r.name }}</a></li>
+              }
+            </ul>
+          } @else {
+            <p class="empty">No references listed.</p>
+          }
+        }
+        @case ('notes') {
+          @if (n.notesHtml) {
+            <div class="rendered" [innerHTML]="trust(n.notesHtml)"></div>
+          } @else {
+            <p class="empty">No notes yet.</p>
+          }
+        }
+      }
+    </div>
+
+    <footer class="foot">
+      <button class="foot-btn" (click)="goPrev()" [disabled]="!prev()">
+        <span class="foot-label">← Previous</span>
+        <span class="foot-name">{{ prev()?.name ?? '—' }}</span>
+      </button>
+      <button class="foot-btn right" (click)="goNext()" [disabled]="!next()">
+        <span class="foot-label">Next →</span>
+        <span class="foot-name">{{ next()?.name ?? '—' }}</span>
+      </button>
+    </footer>
+  </aside>
+}
