@@ -53,3 +53,4 @@ Written for someone who codes (C#, ASP.NET, Angular, JavaScript/TypeScript, SQL)
 - Angular's `[innerHTML]` sanitizer strips `data-*` attributes; use `DomSanitizer.bypassSecurityTrustHtml` (safe — content is already sanitized at build time) so `data-slug` term-link anchors survive.
 - Angular 22 outputs to `dist/<project>/browser/`; `public/` assets land under `browser/`.
 - Headless Chrome needs `--enable-unsafe-swiftshader --use-angle=swiftshader` to run WebGL without a GPU (for screenshots).
+- Markdown link targets for term names with parentheses/`&` must encode them: `(`→`%28`, `)`→`%29`, `&`→`%26` (e.g. `[RAG](./Retrieval-augmented%20generation%20%28RAG%29.md)`). Raw `()` in a link target breaks markdown parsing, and `encodeURIComponent` leaves `()` unencoded.

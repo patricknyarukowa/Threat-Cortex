@@ -45,6 +45,7 @@ export interface Reference {
 export interface TermFrontmatter {
   description?: string;
   section?: string;
+  title?: string;
   aliases?: string[];
   tools?: string[];
   labs?: LabRef[];
@@ -285,6 +286,7 @@ export function parseTermFile(raw: string, filename: string): ParsedTerm {
   const frontmatter: TermFrontmatter = {
     description: typeof data.description === 'string' ? data.description : undefined,
     section: typeof data.section === 'string' ? data.section : undefined,
+    title: typeof data.title === 'string' ? data.title : undefined,
     aliases: asStringArray(data.aliases),
     tools: asStringArray(data.tools),
     labs: asNameUrlArray(data.labs),
@@ -466,11 +468,18 @@ export function buildGraph(sources: SourceFiles, opts: { includeNotes: boolean }
   // Assemble graph.
   const nodes: Node[] = [];
   const nodeIndex = new Map<string, Node>();
+  // Map filename-derived name -> slug. A term may set a display `title` (e.g.
+  // "ISO/IEC 27001" for the file "ISO-IEC 27001.md"), whose slug must still
+  // match the filename's slug so links resolve.
+  const nameToSlug = new Map<string, string>();
+  for (const t of parsedTerms) {
+    nameToSlug.set(t.name, slugify(t.frontmatter.title ?? t.name));
+  }
   for (const t of parsedTerms) {
     const section = t.frontmatter.section ?? curriculumSectionFor.get(t.name) ?? '';
     const node: Node = {
-      id: slugify(t.name),
-      name: t.name,
+      id: nameToSlug.get(t.name)!,
+      name: t.frontmatter.title ?? t.name,
       section,
       description: t.frontmatter.description ?? '',
       degree: 0,
@@ -499,9 +508,9 @@ export function buildGraph(sources: SourceFiles, opts: { includeNotes: boolean }
   const linkSet = new Set<string>();
   const links: Link[] = [];
   for (const t of parsedTerms) {
-    const sourceId = slugify(t.name);
+    const sourceId = nameToSlug.get(t.name)!;
     for (const l of t.rendered.links) {
-      const targetId = slugify(l.termName);
+      const targetId = nameToSlug.get(l.termName) ?? slugify(l.termName);
       const key = [sourceId, targetId].sort().join('|');
       if (sourceId === targetId) continue; // self-link, ignore
       if (linkSet.has(key)) continue;
