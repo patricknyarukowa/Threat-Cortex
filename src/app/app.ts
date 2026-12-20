@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { DataService } from './data.service';
 import { GraphStore } from './graph-store.service';
 import { Graph } from './graph/graph';
@@ -26,7 +26,7 @@ function detectWebGL(): boolean {
   styleUrl: './app.scss',
   imports: [Graph, TermPanel, Search, Legend, ListView, Paths],
 })
-export class App implements OnInit {
+export class App implements OnInit, OnDestroy {
   protected readonly data = inject(DataService);
   protected readonly store = inject(GraphStore);
   protected readonly webgl = signal(true);
@@ -49,8 +49,21 @@ export class App implements OnInit {
 
   ngOnInit(): void {
     this.webgl.set(detectWebGL());
+    document.addEventListener('keydown', this.onKeydown, true);
     void this.data.load().then(() => this.applyInitialHash());
   }
+
+  ngOnDestroy(): void {
+    document.removeEventListener('keydown', this.onKeydown, true);
+  }
+
+  private onKeydown = (e: KeyboardEvent): void => {
+    // Escape returns to the full brain, unless the search/path overlay is open
+    // (those close themselves). Capture phase runs this before their handlers.
+    if (e.key === 'Escape' && !this.store.overlayOpen()) {
+      this.store.select(null);
+    }
+  };
 
   private applyInitialHash(): void {
     const termMatch = /^#\/term\/([^/]+)$/.exec(this.initialHash);

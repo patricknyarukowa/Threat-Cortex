@@ -33,6 +33,7 @@ export class Paths implements OnInit, OnDestroy {
 
   openMenu(): void {
     this.menuOpen.set(true);
+    this.store.setOverlayOpen(true);
   }
 
   ngOnInit(): void {
@@ -49,6 +50,7 @@ export class Paths implements OnInit, OnDestroy {
 
   closeMenu(): void {
     this.menuOpen.set(false);
+    this.store.setOverlayOpen(false);
   }
 
   activate(id: string): void {
@@ -56,6 +58,7 @@ export class Paths implements OnInit, OnDestroy {
     if (!p) return;
     this.store.activatePath(id);
     this.menuOpen.set(false);
+    this.store.setOverlayOpen(false);
     const first = p.steps[0];
     if (first) this.store.select(first);
   }

@@ -84,6 +84,7 @@ export class Search implements OnInit, OnDestroy {
 
   openIt(): void {
     this.open.set(true);
+    this.store.setOverlayOpen(true);
     this.query.set('');
     this.active.set(0);
     setTimeout(() => this.inputEl?.nativeElement.focus(), 0);
@@ -91,6 +92,7 @@ export class Search implements OnInit, OnDestroy {
 
   close(): void {
     this.open.set(false);
+    this.store.setOverlayOpen(false);
     this.query.set('');
   }
 

@@ -14,6 +14,7 @@ export class GraphStore {
   readonly learnedIds = signal<ReadonlySet<string>>(new Set());
   readonly activePathId = signal<string | null>(null);
   readonly pathStepIndex = signal(0);
+  readonly overlayOpen = signal(false);
 
   constructor() {
     // Restore learned progress from browser storage (best-effort).
@@ -74,5 +75,9 @@ export class GraphStore {
 
   setPathStep(i: number): void {
     this.pathStepIndex.set(i);
+  }
+
+  setOverlayOpen(open: boolean): void {
+    this.overlayOpen.set(open);
   }
 }
