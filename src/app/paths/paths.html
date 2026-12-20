@@ -13,7 +13,9 @@
 }
 
 @if (menuOpen()) {
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
   <div class="backdrop" (click)="closeMenu()">
+    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -->
     <div class="menu" (click)="$event.stopPropagation()" role="dialog" aria-label="Learning paths">
       <h2 class="menu-title">Learning paths</h2>
       @for (p of paths(); track p.id) {

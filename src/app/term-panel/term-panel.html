@@ -26,6 +26,8 @@
       }
     </nav>
 
+    <!-- The click handler only intercepts real <a> term-links (focusable, Enter-activatable); the div itself is a scroll container. -->
+    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
     <div class="body" (click)="onBodyClick($event)">
       @switch (tab()) {
         @case ('definition') {

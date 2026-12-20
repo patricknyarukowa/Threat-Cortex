@@ -29,6 +29,11 @@ interface NodeVisual {
 
 type ForceNode = GraphNode & { x?: number; y?: number; z?: number };
 
+interface D3ForceLike {
+  strength?: (n: number) => unknown;
+  distance?: (n: number) => unknown;
+}
+
 function makeGlowTexture(): THREE.Texture {
   const size = 128;
   const c = document.createElement('canvas');
@@ -193,9 +198,9 @@ export class Graph implements AfterViewInit, OnDestroy {
     this.graph.graphData({ nodes: g.nodes, links });
 
     // Tune the force layout for a "brain-lobe" cluster feel.
-    (this.graph.d3Force('charge') as any)?.strength?.(-260);
-    (this.graph.d3Force('link') as any)?.distance?.(95);
-    (this.graph.d3Force('center') as any)?.strength?.(0.08);
+    (this.graph.d3Force('charge') as unknown as D3ForceLike | undefined)?.strength?.(-260);
+    (this.graph.d3Force('link') as unknown as D3ForceLike | undefined)?.distance?.(95);
+    (this.graph.d3Force('center') as unknown as D3ForceLike | undefined)?.strength?.(0.08);
 
     setTimeout(() => this.graph?.zoomToFit(this.reducedMotion ? 0 : 650, 70), 220);
   }

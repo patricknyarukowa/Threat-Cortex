@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { DataService } from '../data.service';
 import { GraphStore } from '../graph-store.service';
 import type { GraphNode, PathItem } from '../models';
@@ -8,7 +8,7 @@ import type { GraphNode, PathItem } from '../models';
   templateUrl: './paths.html',
   styleUrl: './paths.scss',
 })
-export class Paths {
+export class Paths implements OnInit, OnDestroy {
   private data = inject(DataService);
   private store = inject(GraphStore);
 
@@ -34,6 +34,18 @@ export class Paths {
   openMenu(): void {
     this.menuOpen.set(true);
   }
+
+  ngOnInit(): void {
+    document.addEventListener('keydown', this.onKeydown);
+  }
+
+  ngOnDestroy(): void {
+    document.removeEventListener('keydown', this.onKeydown);
+  }
+
+  private onKeydown = (e: KeyboardEvent): void => {
+    if (e.key === 'Escape' && this.menuOpen()) this.closeMenu();
+  };
 
   closeMenu(): void {
     this.menuOpen.set(false);

@@ -48,7 +48,7 @@ Written for someone who codes (C#, ASP.NET, Angular, JavaScript/TypeScript, SQL)
 - `npm install A && npm install B | tail` reports exit 0 even when B fails, because the pipeline returns `tail`'s status. Check package.json to confirm what actually installed.
 - YAML frontmatter values containing `: ` (colon-space) must be quoted (e.g. `- name: "OWASP LLM01: Prompt Injection"`), or gray-matter/js-yaml fails with "bad indentation of a sequence entry".
 - `3d-force-graph` ships its own types; `linkOpacity()` is a global number, not per-link — dim/highlight links via `linkColor()`/`linkWidth()`/`linkDirectionalParticles()` accessors, and re-apply them (e.g. `g.linkColor(g.linkColor())`) to refresh on state change.
-- three.js makes the initial bundle ~1.8 MB raw (416 kB gzip); the Angular budget in `angular.json` is raised to 2 MB warn / 3 MB error.
+- three.js makes the initial bundle ~1.8 MB raw (416 kB gzip); the Angular budget in `angular.json` is raised to 2 MB warn / 3 MB error, and the per-component style budget to 8 kB / 16 kB (the term panel's markdown typography exceeds the default 4 kB).
 - A component class named `Graph` clashes with the `Graph` data type — import it as `Graph as GraphData`.
 - Angular's `[innerHTML]` sanitizer strips `data-*` attributes; use `DomSanitizer.bypassSecurityTrustHtml` (safe — content is already sanitized at build time) so `data-slug` term-link anchors survive.
 - Angular 22 outputs to `dist/<project>/browser/`; `public/` assets land under `browser/`.
