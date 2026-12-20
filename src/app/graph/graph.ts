@@ -286,29 +286,33 @@ export class Graph implements AfterViewInit, OnDestroy {
   // ------------------------------------------------------------------
   // Link accessors (per-link colour/width/particles; opacity is global)
   // ------------------------------------------------------------------
-  private linkState(l: unknown): 'active' | 'route' | 'off' {
+  private linkState(l: unknown): 'hidden' | 'dim' | 'active' | 'route' | 'normal' {
     const link = l as { source: ForceNode; target: ForceNode };
     if (this.store.isSectionHidden(link.source.section) || this.store.isSectionHidden(link.target.section)) {
-      return 'off';
+      return 'hidden';
     }
     const sel = this.store.selectedId();
     if (sel) {
       const touches = link.source.id === sel || link.target.id === sel;
-      if (touches) return 'active';
+      return touches ? 'active' : 'dim';
     }
     const key = [link.source.id, link.target.id].sort().join('|');
     if (this.routeEdges.has(key)) return 'route';
-    return 'off';
+    return 'normal';
   }
 
   private linkWidth(l: unknown): number {
     switch (this.linkState(l)) {
+      case 'hidden':
+        return 0;
       case 'active':
         return 2.4;
       case 'route':
         return 2;
+      case 'dim':
+        return 0.4;
       default:
-        return 0;
+        return 1.2;
     }
   }
 
@@ -318,8 +322,10 @@ export class Graph implements AfterViewInit, OnDestroy {
         return '#bcd7ff';
       case 'route':
         return '#4cc2ff';
+      case 'dim':
+        return '#10141f';
       default:
-        return '#0b0e16';
+        return '#39455f';
     }
   }
 
@@ -329,6 +335,8 @@ export class Graph implements AfterViewInit, OnDestroy {
         return 2;
       case 'route':
         return 2;
+      case 'normal':
+        return 1;
       default:
         return 0;
     }
