@@ -62,6 +62,7 @@ export class App implements OnInit, OnDestroy {
     // (those close themselves). Capture phase runs this before their handlers.
     if (e.key === 'Escape' && !this.store.overlayOpen()) {
       this.store.select(null);
+      this.store.requestOverview();
     }
   };
 

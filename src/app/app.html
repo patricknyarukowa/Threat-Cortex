@@ -9,16 +9,6 @@
     </button>
 
     <div class="topbar-actions">
-      @if (webgl()) {
-        <button
-          class="pill"
-          [class.active]="store.focusMode()"
-          (click)="store.toggleFocus()"
-          title="Focus mode: show only the selected term and its direct connections"
-        >
-          Focus
-        </button>
-      }
       <app-search />
       <app-paths />
     </div>

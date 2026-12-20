@@ -94,11 +94,6 @@ export class Graph implements AfterViewInit, OnDestroy {
       this.applyHighlight();
     });
     effect(() => {
-      this.store.focusMode();
-      this.applyHighlight();
-      this.applyVisibility();
-    });
-    effect(() => {
       this.store.hiddenSections();
       this.applyVisibility();
     });
@@ -112,6 +107,21 @@ export class Graph implements AfterViewInit, OnDestroy {
       this.updatePathHighlight();
       this.applyHighlight();
       this.refreshLinks();
+    });
+    effect(() => {
+      this.store.overviewTick();
+      if (!this.graph) return;
+      const controls = this.graph.controls() as { autoRotate?: boolean; autoRotateSpeed?: number };
+      if (controls) controls.autoRotate = false;
+      this.graph.zoomToFit(this.reducedMotion ? 0 : 800, 85);
+      if (!this.reducedMotion) {
+        setTimeout(() => {
+          if (controls) {
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 0.5;
+          }
+        }, 850);
+      }
     });
   }
 
@@ -276,34 +286,29 @@ export class Graph implements AfterViewInit, OnDestroy {
   // ------------------------------------------------------------------
   // Link accessors (per-link colour/width/particles; opacity is global)
   // ------------------------------------------------------------------
-  private linkState(l: unknown): 'hidden' | 'dim' | 'active' | 'route' | 'normal' {
+  private linkState(l: unknown): 'active' | 'route' | 'off' {
     const link = l as { source: ForceNode; target: ForceNode };
     if (this.store.isSectionHidden(link.source.section) || this.store.isSectionHidden(link.target.section)) {
-      return 'hidden';
+      return 'off';
     }
     const sel = this.store.selectedId();
     if (sel) {
       const touches = link.source.id === sel || link.target.id === sel;
-      if (this.store.focusMode()) return touches ? 'active' : 'hidden';
-      return touches ? 'active' : 'dim';
+      if (touches) return 'active';
     }
     const key = [link.source.id, link.target.id].sort().join('|');
     if (this.routeEdges.has(key)) return 'route';
-    return 'normal';
+    return 'off';
   }
 
   private linkWidth(l: unknown): number {
     switch (this.linkState(l)) {
-      case 'hidden':
-        return 0;
       case 'active':
         return 2.4;
       case 'route':
         return 2;
-      case 'dim':
-        return 0.4;
       default:
-        return 1.2;
+        return 0;
     }
   }
 
@@ -313,10 +318,8 @@ export class Graph implements AfterViewInit, OnDestroy {
         return '#bcd7ff';
       case 'route':
         return '#4cc2ff';
-      case 'dim':
-        return '#10141f';
       default:
-        return '#39455f';
+        return '#0b0e16';
     }
   }
 
@@ -326,8 +329,6 @@ export class Graph implements AfterViewInit, OnDestroy {
         return 2;
       case 'route':
         return 2;
-      case 'normal':
-        return 1;
       default:
         return 0;
     }
@@ -393,21 +394,13 @@ export class Graph implements AfterViewInit, OnDestroy {
 
   private applyVisibility(): void {
     if (!this.graph) return;
-    const sel = this.store.selectedId();
-    const focus = this.store.focusMode();
-    const neighbors = sel ? (this.adjacency.get(sel) ?? new Set()) : new Set();
-
     for (const [id, v] of this.visuals) {
       const node = this.nodeById(id);
       if (!node) {
         v.group.visible = true;
         continue;
       }
-      let visible = !this.store.isSectionHidden(node.section);
-      if (visible && focus && sel) {
-        visible = id === sel || neighbors.has(id);
-      }
-      v.group.visible = visible;
+      v.group.visible = !this.store.isSectionHidden(node.section);
     }
     this.refreshLinks();
   }

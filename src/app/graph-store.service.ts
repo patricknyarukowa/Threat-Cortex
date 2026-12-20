@@ -9,12 +9,12 @@ const LEARNED_KEY = 'ai-sb.learned';
 @Injectable({ providedIn: 'root' })
 export class GraphStore {
   readonly selectedId = signal<string | null>(null);
-  readonly focusMode = signal(false);
   readonly hiddenSections = signal<ReadonlySet<string>>(new Set());
   readonly learnedIds = signal<ReadonlySet<string>>(new Set());
   readonly activePathId = signal<string | null>(null);
   readonly pathStepIndex = signal(0);
   readonly overlayOpen = signal(false);
+  readonly overviewTick = signal(0);
 
   constructor() {
     // Restore learned progress from browser storage (best-effort).
@@ -38,8 +38,8 @@ export class GraphStore {
     this.selectedId.set(id);
   }
 
-  toggleFocus(): void {
-    this.focusMode.update((v) => !v);
+  requestOverview(): void {
+    this.overviewTick.update((n) => n + 1);
   }
 
   isSectionHidden(id: string): boolean {
