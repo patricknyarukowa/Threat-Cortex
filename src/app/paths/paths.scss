@@ -1,0 +1,147 @@
+.trigger {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  padding: 7px 13px;
+  border-radius: var(--radius);
+  font-size: 13px;
+}
+
+.trigger:hover,
+.trigger.active {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.trigger.active {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  background: rgba(76, 194, 255, 0.08);
+}
+
+.stepbar {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 12px;
+  z-index: 20;
+}
+
+.step-label {
+  font-size: 12px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.step-name {
+  font-size: 13px;
+  color: var(--text);
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.step-btn {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 15px;
+  padding: 0 4px;
+}
+
+.step-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.step-clear {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  padding: 0 4px;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 5, 9, 0.6);
+  backdrop-filter: blur(3px);
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 12vh;
+}
+
+.menu {
+  width: min(440px, 92vw);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.menu-title {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-faint);
+  margin: 4px 8px 8px;
+}
+
+.path {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  color: var(--text);
+}
+
+.path:hover {
+  background: var(--bg-hover);
+  border-color: var(--border);
+}
+
+.path.active {
+  border-color: var(--accent-dim);
+  background: rgba(76, 194, 255, 0.06);
+}
+
+.path-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.path-desc {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.path-meta {
+  font-size: 11px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 640px) {
+  .stepbar {
+    top: 56px;
+  }
+}

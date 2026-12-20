@@ -86,6 +86,14 @@ export class TermPanel {
     this.store.select(null);
   }
 
+  isLearned(id: string): boolean {
+    return this.store.isLearned(id);
+  }
+
+  toggleLearned(id: string): void {
+    this.store.toggleLearned(id);
+  }
+
   select(id: string): void {
     this.store.select(id);
   }

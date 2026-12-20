@@ -529,7 +529,12 @@ export function buildGraph(sources: SourceFiles, opts: { includeNotes: boolean }
 
   const presentSections = SECTIONS.filter((s) => nodes.some((n) => n.section === s.id));
 
-  const graph: Graph = { sections: presentSections, nodes, links, paths };
+  const graph: Graph = {
+    sections: presentSections,
+    nodes,
+    links,
+    paths: paths.map((p) => ({ ...p, steps: p.steps.map((s) => nameToSlug.get(s) ?? slugify(s)) })),
+  };
 
   // Summary.
   const crossSectionEdgeCount = links.filter((l) => {

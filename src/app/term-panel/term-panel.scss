@@ -38,6 +38,33 @@
   margin-bottom: 10px;
 }
 
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.learned {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.learned:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.learned.on {
+  color: var(--ok);
+  border-color: var(--ok);
+  background: rgba(74, 222, 128, 0.08);
+}
+
 .chip {
   font-size: 12px;
   font-weight: 600;

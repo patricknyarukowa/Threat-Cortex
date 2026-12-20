@@ -1,9 +1,10 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, effect, signal } from '@angular/core';
+
+const LEARNED_KEY = 'ai-sb.learned';
 
 /**
- * Shared UI state for the graph: selection, focus mode, legend visibility and
- * per-term "learned" progress. Components read/write these signals instead of
- * talking to each other directly.
+ * Shared UI state for the graph: selection, focus mode, legend visibility,
+ * per-term "learned" progress, and the active learning path.
  */
 @Injectable({ providedIn: 'root' })
 export class GraphStore {
@@ -11,6 +12,26 @@ export class GraphStore {
   readonly focusMode = signal(false);
   readonly hiddenSections = signal<ReadonlySet<string>>(new Set());
   readonly learnedIds = signal<ReadonlySet<string>>(new Set());
+  readonly activePathId = signal<string | null>(null);
+  readonly pathStepIndex = signal(0);
+
+  constructor() {
+    // Restore learned progress from browser storage (best-effort).
+    try {
+      const raw = localStorage.getItem(LEARNED_KEY);
+      if (raw) this.learnedIds.set(new Set(JSON.parse(raw) as string[]));
+    } catch {
+      /* storage unavailable or unreadable */
+    }
+    effect(() => {
+      const learned = this.learnedIds();
+      try {
+        localStorage.setItem(LEARNED_KEY, JSON.stringify([...learned]));
+      } catch {
+        /* storage unavailable */
+      }
+    });
+  }
 
   select(id: string | null): void {
     this.selectedId.set(id);
@@ -44,5 +65,14 @@ export class GraphStore {
       else next.add(id);
       return next;
     });
+  }
+
+  activatePath(id: string | null): void {
+    this.activePathId.set(id);
+    this.pathStepIndex.set(0);
+  }
+
+  setPathStep(i: number): void {
+    this.pathStepIndex.set(i);
   }
 }

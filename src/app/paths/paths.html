@@ -1,0 +1,28 @@
+<button class="trigger" [class.active]="!!activePath()" (click)="openMenu()" title="Learning paths">
+  Paths
+</button>
+
+@if (activePath(); as p) {
+  <div class="stepbar">
+    <span class="step-label">{{ stepIndex() + 1 }}/{{ stepCount() }}</span>
+    <button class="step-btn" (click)="prev()" [disabled]="stepIndex() === 0" aria-label="Previous term">←</button>
+    <span class="step-name">{{ currentStep()?.name ?? '—' }}</span>
+    <button class="step-btn" (click)="next()" [disabled]="stepIndex() >= stepCount() - 1" aria-label="Next term">→</button>
+    <button class="step-clear" (click)="clear()" aria-label="Clear path">✕</button>
+  </div>
+}
+
+@if (menuOpen()) {
+  <div class="backdrop" (click)="closeMenu()">
+    <div class="menu" (click)="$event.stopPropagation()" role="dialog" aria-label="Learning paths">
+      <h2 class="menu-title">Learning paths</h2>
+      @for (p of paths(); track p.id) {
+        <button class="path" [class.active]="p.id === activePath()?.id" (click)="activate(p.id)">
+          <span class="path-title">{{ p.title }}</span>
+          <span class="path-desc">{{ p.description }}</span>
+          <span class="path-meta">{{ p.steps.length }} terms</span>
+        </button>
+      }
+    </div>
+  </div>
+}

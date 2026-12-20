@@ -6,6 +6,7 @@ import { TermPanel } from './term-panel/term-panel';
 import { Search } from './search/search';
 import { Legend } from './legend/legend';
 import { ListView } from './list-view/list-view';
+import { Paths } from './paths/paths';
 
 function detectWebGL(): boolean {
   try {
@@ -23,7 +24,7 @@ function detectWebGL(): boolean {
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
-  imports: [Graph, TermPanel, Search, Legend, ListView],
+  imports: [Graph, TermPanel, Search, Legend, ListView, Paths],
 })
 export class App implements OnInit {
   protected readonly data = inject(DataService);
@@ -52,7 +53,17 @@ export class App implements OnInit {
   }
 
   private applyInitialHash(): void {
-    const m = /^#\/term\/([^/]+)$/.exec(this.initialHash);
-    if (m) this.store.select(decodeURIComponent(m[1]));
+    const termMatch = /^#\/term\/([^/]+)$/.exec(this.initialHash);
+    if (termMatch) {
+      this.store.select(decodeURIComponent(termMatch[1]));
+      return;
+    }
+    const pathMatch = /^#\/path\/([^/]+)$/.exec(this.initialHash);
+    if (pathMatch) {
+      const pid = decodeURIComponent(pathMatch[1]);
+      this.store.activatePath(pid);
+      const p = this.data.graph()?.paths.find((x) => x.id === pid);
+      if (p?.steps[0]) this.store.select(p.steps[0]);
+    }
   }
 }

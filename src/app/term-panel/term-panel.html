@@ -5,7 +5,12 @@
         @if (section(); as s) {
           <span class="chip" [style.border-color]="s.color" [style.color]="s.color">{{ s.title }}</span>
         }
-        <button class="close" (click)="close()" aria-label="Close panel">&times;</button>
+        <div class="head-actions">
+          <button class="learned" [class.on]="isLearned(n.id)" (click)="toggleLearned(n.id)">
+            {{ isLearned(n.id) ? '✓ Learned' : 'Mark learned' }}
+          </button>
+          <button class="close" (click)="close()" aria-label="Close panel">&times;</button>
+        </div>
       </div>
       <h1 class="name">{{ n.name }}</h1>
       <p class="desc">{{ n.description }}</p>

@@ -19,6 +19,7 @@ interface NodeVisual {
   group: THREE.Group;
   sphere: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>;
   glow: THREE.Sprite;
+  ring: THREE.Sprite;
   baseColor: THREE.Color;
   baseGlow: number;
   phase: number;
@@ -43,6 +44,19 @@ function makeGlowTexture(): THREE.Texture {
   return new THREE.CanvasTexture(c);
 }
 
+function makeRingTexture(): THREE.Texture {
+  const size = 128;
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d')!;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.arc(size / 2, size / 2, size / 2 - 12, 0, Math.PI * 2);
+  ctx.stroke();
+  return new THREE.CanvasTexture(c);
+}
+
 @Component({
   selector: 'app-graph',
   templateUrl: './graph.html',
@@ -57,8 +71,11 @@ export class Graph implements AfterViewInit, OnDestroy {
   private graph?: ForceGraph3DInstance;
   private visuals = new Map<string, NodeVisual>();
   private adjacency = new Map<string, Set<string>>();
+  private routeEdges = new Set<string>();
+  private pathNodeIds = new Set<string>();
   private currentNodes: ForceNode[] = [];
   private glowTexture?: THREE.Texture;
+  private ringTexture?: THREE.Texture;
   private reducedMotion =
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -80,6 +97,17 @@ export class Graph implements AfterViewInit, OnDestroy {
       this.store.hiddenSections();
       this.applyVisibility();
     });
+    effect(() => {
+      const learned = this.store.learnedIds();
+      for (const [id, v] of this.visuals) v.ring.visible = learned.has(id);
+    });
+    effect(() => {
+      this.store.activePathId();
+      this.data.graph();
+      this.updatePathHighlight();
+      this.applyHighlight();
+      this.refreshLinks();
+    });
   }
 
   ngAfterViewInit(): void {
@@ -99,6 +127,7 @@ export class Graph implements AfterViewInit, OnDestroy {
   private initGraph(): void {
     const el = this.container.nativeElement;
     this.glowTexture = makeGlowTexture();
+    this.ringTexture = makeRingTexture();
 
     const graph = new ForceGraph3D(el, {
       controlType: 'orbit',
@@ -196,13 +225,28 @@ export class Graph implements AfterViewInit, OnDestroy {
     );
     glow.scale.set(radius * 6, radius * 6, 1);
 
+    const ring = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: this.ringTexture,
+        color: '#4ade80',
+        transparent: true,
+        opacity: 0.95,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+    );
+    ring.scale.set(radius * 3.4, radius * 3.4, 1);
+    ring.visible = this.store.isLearned(node.id);
+
     group.add(sphere);
     group.add(glow);
+    group.add(ring);
 
     this.visuals.set(node.id, {
       group,
       sphere,
       glow,
+      ring,
       baseColor: baseColor.clone(),
       baseGlow: 0.5 + Math.min(node.degree, 8) * 0.06,
       phase: Math.random() * Math.PI * 2,
@@ -227,16 +271,20 @@ export class Graph implements AfterViewInit, OnDestroy {
   // ------------------------------------------------------------------
   // Link accessors (per-link colour/width/particles; opacity is global)
   // ------------------------------------------------------------------
-  private linkState(l: unknown): 'hidden' | 'dim' | 'active' | 'normal' {
+  private linkState(l: unknown): 'hidden' | 'dim' | 'active' | 'route' | 'normal' {
     const link = l as { source: ForceNode; target: ForceNode };
-    const sel = this.store.selectedId();
     if (this.store.isSectionHidden(link.source.section) || this.store.isSectionHidden(link.target.section)) {
       return 'hidden';
     }
-    if (!sel) return 'normal';
-    const touches = link.source.id === sel || link.target.id === sel;
-    if (this.store.focusMode()) return touches ? 'active' : 'hidden';
-    return touches ? 'active' : 'dim';
+    const sel = this.store.selectedId();
+    if (sel) {
+      const touches = link.source.id === sel || link.target.id === sel;
+      if (this.store.focusMode()) return touches ? 'active' : 'hidden';
+      return touches ? 'active' : 'dim';
+    }
+    const key = [link.source.id, link.target.id].sort().join('|');
+    if (this.routeEdges.has(key)) return 'route';
+    return 'normal';
   }
 
   private linkWidth(l: unknown): number {
@@ -245,6 +293,8 @@ export class Graph implements AfterViewInit, OnDestroy {
         return 0;
       case 'active':
         return 2.4;
+      case 'route':
+        return 2;
       case 'dim':
         return 0.4;
       default:
@@ -256,6 +306,8 @@ export class Graph implements AfterViewInit, OnDestroy {
     switch (this.linkState(l)) {
       case 'active':
         return '#bcd7ff';
+      case 'route':
+        return '#4cc2ff';
       case 'dim':
         return '#10141f';
       default:
@@ -266,6 +318,8 @@ export class Graph implements AfterViewInit, OnDestroy {
   private particles(l: unknown): number {
     switch (this.linkState(l)) {
       case 'active':
+        return 2;
+      case 'route':
         return 2;
       case 'normal':
         return 1;
@@ -287,6 +341,20 @@ export class Graph implements AfterViewInit, OnDestroy {
     g.linkDirectionalParticleColor(g.linkDirectionalParticleColor());
   }
 
+  private updatePathHighlight(): void {
+    this.routeEdges.clear();
+    this.pathNodeIds.clear();
+    const g = this.data.graph();
+    const pid = this.store.activePathId();
+    if (!g || !pid) return;
+    const path = g.paths.find((p) => p.id === pid);
+    if (!path) return;
+    for (const s of path.steps) this.pathNodeIds.add(s);
+    for (let i = 0; i < path.steps.length - 1; i++) {
+      this.routeEdges.add([path.steps[i], path.steps[i + 1]].sort().join('|'));
+    }
+  }
+
   // ------------------------------------------------------------------
   // Selection / visibility / animation
   // ------------------------------------------------------------------
@@ -297,8 +365,13 @@ export class Graph implements AfterViewInit, OnDestroy {
 
     for (const [id, v] of this.visuals) {
       if (!sel) {
-        v.dim = 1;
-        v.sphere.material.color.copy(v.baseColor);
+        if (this.pathNodeIds.size > 0 && !this.pathNodeIds.has(id)) {
+          v.dim = 0.5;
+          v.sphere.material.color.copy(v.baseColor).multiplyScalar(0.5);
+        } else {
+          v.dim = 1;
+          v.sphere.material.color.copy(v.baseColor);
+        }
       } else if (id === sel) {
         v.dim = 1;
         v.sphere.material.color.copy(v.baseColor).lerp(WHITE, 0.5);
