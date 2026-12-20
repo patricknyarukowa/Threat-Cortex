@@ -92,7 +92,7 @@ docs/        screenshots and the demo gif
 
 ## Credits
 
-The graph is drawn with [three.js](https://threejs.org/) and [3d-force-graph](https://github.com/vasturiano/3d-force-graph). The Markdown-and-graph architecture is inspired by [Matt Pocock's AI Coding Dictionary](https://github.com/mattpocock/dictionary-of-ai-coding), but every definition here is original. Fonts are system fonts.
+The graph is drawn with [three.js](https://threejs.org/) and [3d-force-graph](https://github.com/vasturiano/3d-force-graph).
 
 ## Licence
 
